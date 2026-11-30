@@ -34,6 +34,12 @@ def main():
         written = f.read()
     assert written == LINE, "entry.txt does not match the line"
     validate(written)
+    # A short or padded write would still read back equal only if the
+    # bytes on disk match exactly; check the size too so a truncated
+    # flush cannot slip through as a valid entry.
+    assert os.path.getsize(path) == len(LINE.encode("utf-8")), (
+        "entry.txt size does not match the line's UTF-8 length"
+    )
 
 
 if __name__ == "__main__":
